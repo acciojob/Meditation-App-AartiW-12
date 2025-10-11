@@ -10,73 +10,77 @@ const rainVideo = document.getElementById("rainVideo");
 
 let currentAudio = beachAudio;
 let currentVideo = beachVideo;
-let fakeDuration = 600; 
+let fakeDuration = 600;
+let timerInterval = null;
 
 rainVideo.style.display = "none";
 rainAudio.pause();
 rainAudio.currentTime = 0;
+
+function updateTimeDisplay() {
+  const currentTime = currentAudio.currentTime;
+  const elapsed = fakeDuration - currentTime;
+  const mins = Math.floor(elapsed / 60);
+  const secs = Math.floor(elapsed % 60);
+  timeDisplay.textContent = `${mins}:${secs < 10 ? "0" + secs : secs}`;
+  if (currentTime >= fakeDuration) {
+    stopMedia();
+  }
+}
+
+function startTimer() {
+  timerInterval = setInterval(updateTimeDisplay, 1000);
+}
+
+function stopMedia() {
+  clearInterval(timerInterval);
+  currentAudio.pause();
+  currentVideo.pause();
+  currentAudio.currentTime = 0;
+  playBtn.textContent = "▶";
+  updateTimeDisplay();
+}
 
 playBtn.addEventListener("click", () => {
   if (currentAudio.paused) {
     currentAudio.play();
     currentVideo.play();
     playBtn.textContent = "❚❚";
+    clearInterval(timerInterval);
+    startTimer();
   } else {
     currentAudio.pause();
     currentVideo.pause();
     playBtn.textContent = "▶";
+    clearInterval(timerInterval);
   }
 });
-
 
 timeButtons.forEach((btn) => {
   btn.addEventListener("click", function () {
     fakeDuration = this.getAttribute("data-time") / 1000;
-    const mins = Math.floor(fakeDuration / 60);
-    const secs = Math.floor(fakeDuration % 60);
-    timeDisplay.textContent = `${mins}:${secs < 10 ? "0" + secs : secs}`;
+    currentAudio.currentTime = 0;
+    updateTimeDisplay();
   });
 });
 
-
 soundButtons.forEach((btn) => {
   btn.addEventListener("click", function () {
-    beachAudio.pause();
-    rainAudio.pause();
-    beachVideo.pause();
-    rainVideo.pause();
-
-    beachAudio.currentTime = 0;
-    rainAudio.currentTime = 0;
-
+    stopMedia();
+    beachVideo.style.display = "none";
+    rainVideo.style.display = "none";
     if (this.classList.contains("rain")) {
       currentAudio = rainAudio;
       currentVideo = rainVideo;
       rainVideo.style.display = "block";
-      beachVideo.style.display = "none";
     } else if (this.classList.contains("beach")) {
       currentAudio = beachAudio;
       currentVideo = beachVideo;
       beachVideo.style.display = "block";
-      rainVideo.style.display = "none";
     }
-
-    playBtn.textContent = "▶";
-    timeDisplay.textContent = "10:00";
+    currentAudio.currentTime = 0;
+    updateTimeDisplay();
   });
 });
 
-currentAudio.ontimeupdate = function () {
-  const currentTime = currentAudio.currentTime;
-  const elapsed = fakeDuration - currentTime;
-  const mins = Math.floor(elapsed / 60);
-  const secs = Math.floor(elapsed % 60);
-  timeDisplay.textContent = `${mins}:${secs < 10 ? "0" + secs : secs}`;
-
-  if (currentTime >= fakeDuration) {
-    currentAudio.pause();
-    currentVideo.pause();
-    currentAudio.currentTime = 0;
-    playBtn.textContent = "▶";
-  }
-};
+updateTimeDisplay();
