@@ -11,6 +11,7 @@ const rainVideo = document.getElementById("rainVideo");
 let currentAudio = beachAudio;
 let currentVideo = beachVideo;
 let fakeDuration = 600;
+let currentTime = 0;
 let timerInterval = null;
 
 rainVideo.style.display = "none";
@@ -18,48 +19,45 @@ rainAudio.pause();
 rainAudio.currentTime = 0;
 
 function updateTimeDisplay() {
-  const currentTime = currentAudio.currentTime;
   const elapsed = fakeDuration - currentTime;
   const mins = Math.floor(elapsed / 60);
   const secs = Math.floor(elapsed % 60);
   timeDisplay.textContent = `${mins}:${secs < 10 ? "0" + secs : secs}`;
-  if (currentTime >= fakeDuration) {
-    stopMedia();
-  }
+  if (currentTime >= fakeDuration) stopMedia();
 }
 
 function startTimer() {
-  timerInterval = setInterval(updateTimeDisplay, 1000);
+  updateTimeDisplay();
+  timerInterval = setInterval(() => {
+    currentTime++;
+    updateTimeDisplay();
+  }, 1000);
 }
 
 function stopMedia() {
   clearInterval(timerInterval);
   currentAudio.pause();
   currentVideo.pause();
-  currentAudio.currentTime = 0;
+  currentTime = 0;
   playBtn.textContent = "▶";
   updateTimeDisplay();
 }
 
 playBtn.addEventListener("click", () => {
-  if (currentAudio.paused) {
-    currentAudio.play();
+  if (!timerInterval) {
+    currentAudio.play().catch(() => {});
     currentVideo.play();
     playBtn.textContent = "❚❚";
-    clearInterval(timerInterval);
     startTimer();
   } else {
-    currentAudio.pause();
-    currentVideo.pause();
-    playBtn.textContent = "▶";
-    clearInterval(timerInterval);
+    stopMedia();
   }
 });
 
 timeButtons.forEach((btn) => {
   btn.addEventListener("click", function () {
     fakeDuration = this.getAttribute("data-time") / 1000;
-    currentAudio.currentTime = 0;
+    currentTime = 0;
     updateTimeDisplay();
   });
 });
@@ -78,7 +76,7 @@ soundButtons.forEach((btn) => {
       currentVideo = beachVideo;
       beachVideo.style.display = "block";
     }
-    currentAudio.currentTime = 0;
+    currentTime = 0;
     updateTimeDisplay();
   });
 });
