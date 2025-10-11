@@ -1,4 +1,3 @@
-//your JS code here. If required.
 const playBtn = document.querySelector(".play");
 const timeDisplay = document.querySelector(".time-display");
 const timeButtons = document.querySelectorAll(".time-select button");
@@ -6,7 +5,6 @@ const soundButtons = document.querySelectorAll(".sound-picker button");
 
 const beachAudio = document.getElementById("beach");
 const rainAudio = document.getElementById("rain");
-
 const beachVideo = document.getElementById("beachVideo");
 const rainVideo = document.getElementById("rainVideo");
 
@@ -18,7 +16,6 @@ rainVideo.style.display = "none";
 rainAudio.pause();
 rainAudio.currentTime = 0;
 
-
 playBtn.addEventListener("click", () => {
   if (currentAudio.paused) {
     currentAudio.play();
@@ -27,19 +24,20 @@ playBtn.addEventListener("click", () => {
   } else {
     currentAudio.pause();
     currentVideo.pause();
-    playBtn.textContent = "▶"; 
+    playBtn.textContent = "▶";
   }
 });
 
 
 timeButtons.forEach((btn) => {
   btn.addEventListener("click", function () {
-    fakeDuration = this.getAttribute("data-time") / 1000; 
+    fakeDuration = this.getAttribute("data-time") / 1000;
     const mins = Math.floor(fakeDuration / 60);
     const secs = Math.floor(fakeDuration % 60);
-    timeDisplay.textContent = `${mins}:${secs}`;
+    timeDisplay.textContent = `${mins}:${secs < 10 ? "0" + secs : secs}`;
   });
 });
+
 
 soundButtons.forEach((btn) => {
   btn.addEventListener("click", function () {
@@ -64,25 +62,21 @@ soundButtons.forEach((btn) => {
     }
 
     playBtn.textContent = "▶";
-    timeDisplay.textContent = "10:0";
+    timeDisplay.textContent = "10:00";
   });
 });
 
-function updateTimer() {
-  currentAudio.ontimeupdate = () => {
-    const currentTime = currentAudio.currentTime;
-    const elapsed = fakeDuration - currentTime;
-    const mins = Math.floor(elapsed / 60);
-    const secs = Math.floor(elapsed % 60);
-    timeDisplay.textContent = `${mins}:${secs < 10 ? "0" + secs : secs}`;
+currentAudio.ontimeupdate = function () {
+  const currentTime = currentAudio.currentTime;
+  const elapsed = fakeDuration - currentTime;
+  const mins = Math.floor(elapsed / 60);
+  const secs = Math.floor(elapsed % 60);
+  timeDisplay.textContent = `${mins}:${secs < 10 ? "0" + secs : secs}`;
 
-    if (currentTime >= fakeDuration) {
-      currentAudio.pause();
-      currentVideo.pause();
-      currentAudio.currentTime = 0;
-      playBtn.textContent = "▶";
-    }
-  };
-}
-
-updateTimer();
+  if (currentTime >= fakeDuration) {
+    currentAudio.pause();
+    currentVideo.pause();
+    currentAudio.currentTime = 0;
+    playBtn.textContent = "▶";
+  }
+};
